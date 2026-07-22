@@ -40,6 +40,10 @@ export default function AdminLogin() {
         <p className="mt-1 text-sm text-ink-400">
           Manage events, seats, and transactions.
         </p>
+        <p className="mt-3 rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-xs text-ink-400">
+          Default: <span className="text-ink-200">admin@tokenbook.com</span> /{' '}
+          <span className="text-ink-200">Admin@123</span>
+        </p>
 
         {error && (
           <p className="mt-4 rounded-lg border border-rose-800 bg-rose-950/50 px-3 py-2 text-sm text-rose-300">
