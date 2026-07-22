@@ -84,8 +84,14 @@ npm run dev
 
 ### 5. Postman
 
-Import `docs/TokenBook.postman_collection.json` into Postman.  
-Set collection variables `baseUrl` and (after login) `token` / `adminToken`.
+Import from `docs/`:
+
+1. `TokenBook.postman_collection.json`
+2. `TokenBook.postman_environment.local.json` (or `.render.json`)
+
+Select the environment in Postman, then run **Admin Login → Create event → Bulk seats → Signup → Add money → Reserve → Confirm**.
+
+See [docs/README.md](docs/README.md) for the full request order.
 
 ### 6. Deploy notes (Render)
 
