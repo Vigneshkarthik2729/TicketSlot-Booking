@@ -2,7 +2,11 @@
 
 ## Root cause of "Cannot reach API"
 
-`https://ticketslot-booking.onrender.com/health` currently returns **404 Not Found**.
+`https://ticketslot-backend.onrender.com/` should return:
+
+```json
+{ "success": true, "message": "TokenBook API", ... }
+```
 
 That is **not** a sleeping free-tier instance (sleep usually hangs ~30–60s then responds).
 A fast **404** means Render is not running this Express app (wrong Root Directory / start command / failed deploy).
@@ -50,7 +54,7 @@ CLIENT_ORIGIN=*,https://YOUR-APP.vercel.app,http://localhost:5173
 
 Open in a browser:
 
-- https://ticketslot-booking.onrender.com/health  
+- https://ticketslot-backend.onrender.com/health  
 
 Must return JSON like:
 
@@ -70,8 +74,8 @@ Vite only embeds env vars at **build** time. Local `.env` is **not** used on Ver
 
 | Name | Value |
 |------|--------|
-| `VITE_API_URL` | `https://ticketslot-booking.onrender.com/api` |
-| `VITE_SOCKET_URL` | `https://ticketslot-booking.onrender.com` |
+| `VITE_API_URL` | `https://ticketslot-backend.onrender.com/api` |
+| `VITE_SOCKET_URL` | `https://ticketslot-backend.onrender.com` |
 
 Then **Redeploy** the frontend (env changes need a new build).
 

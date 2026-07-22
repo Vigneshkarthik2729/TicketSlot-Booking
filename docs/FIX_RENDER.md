@@ -3,7 +3,7 @@
 ## Confirmed problem
 
 ```text
-GET https://ticketslot-booking.onrender.com/health
+GET https://ticketslot-backend.onrender.com/health
 → 404 Not Found  (in ~0.5 seconds)
 ```
 
@@ -13,7 +13,7 @@ This is **not** free-tier sleep. Sleep hangs 30–60s. A fast 404 means the Expr
 
 ## Do this on Render (copy exactly)
 
-1. Open [Render Dashboard](https://dashboard.render.com) → service **ticketslot-booking**
+1. Open [Render Dashboard](https://dashboard.render.com) → service **ticketslot-backend**
 2. Confirm type is **Web Service** (Node), **not** Static Site
 3. **Settings**:
 
@@ -52,7 +52,7 @@ If you see `Failed to start server: ...`, fix that env error and redeploy.
 
 7. Test in browser:
 
-https://ticketslot-booking.onrender.com/health
+https://ticketslot-backend.onrender.com/health
 
 Expected:
 
@@ -67,8 +67,8 @@ Expected:
 **Settings → Environment Variables** (+ Redeploy):
 
 ```
-VITE_API_URL=https://ticketslot-booking.onrender.com/api
-VITE_SOCKET_URL=https://ticketslot-booking.onrender.com
+VITE_API_URL=https://ticketslot-backend.onrender.com/api
+VITE_SOCKET_URL=https://ticketslot-backend.onrender.com
 ```
 
 Root Directory: `client`

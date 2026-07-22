@@ -99,7 +99,7 @@ See **[docs/DEPLOY.md](docs/DEPLOY.md)** for the full checklist.
 
 Quick checks:
 
-1. https://ticketslot-booking.onrender.com/health must return JSON (not 404).
+1. https://ticketslot-backend.onrender.com/health must return JSON (not 404).
 2. On Vercel set `VITE_API_URL` + `VITE_SOCKET_URL` and **redeploy**.
 3. On Render set `CLIENT_ORIGIN` to include your Vercel URL (or `*`).
 

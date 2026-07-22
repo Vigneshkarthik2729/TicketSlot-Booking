@@ -1,5 +1,5 @@
 const API_URL =
-  import.meta.env.VITE_API_URL || 'https://ticketslot-booking.onrender.com/api'
+  import.meta.env.VITE_API_URL || 'https://ticketslot-backend.onrender.com/api'
 
 const TOKEN_KEY = 'tb_token'
 const USER_KEY = 'tb_user'

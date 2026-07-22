@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TokenBook API",
-    "description": "Ticket Booking + Wallet + Admin API collection.\n\n1. Set `baseUrl` (local: http://localhost:5000/api or Render: https://<host>/api).\n2. Run Auth → Signup/Login or Admin Login.\n3. Copy `token` / `adminToken` from responses into collection variables (or use Tests scripts below).",
+    "description": "Ticket Booking + Wallet + Admin API collection.\n\n1. Set `baseUrl` (local: http://localhost:5000/api or Render: https://ticketslot-backend.onrender.com/api).\n2. Run Auth → Signup/Login or Admin Login.\n3. Copy `token` / `adminToken` from responses into collection variables (or use Tests scripts below).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

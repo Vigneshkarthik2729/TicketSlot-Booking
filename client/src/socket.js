@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client'
 
 const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'
+  import.meta.env.VITE_SOCKET_URL || 'https://ticketslot-backend.onrender.com'
 
 let socket = null
 

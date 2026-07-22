@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ticketslot-booking
+    name: ticketslot-backend
     runtime: node
     plan: free
     region: oregon
