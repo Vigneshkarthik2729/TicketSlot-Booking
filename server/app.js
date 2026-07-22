@@ -9,7 +9,8 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 const app = express();
 
 const clientOrigins = (
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173'
+  process.env.CLIENT_ORIGIN ||
+  'http://localhost:5173,http://127.0.0.1:5173,*'
 )
   .split(',')
   .map((o) => o.trim())
@@ -17,7 +18,20 @@ const clientOrigins = (
 
 const allowAllOrigins = clientOrigins.includes('*');
 
-// Allow browser clients on another origin to read API responses
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (allowAllOrigins) return true;
+  if (clientOrigins.includes(origin)) return true;
+  // Preview + production Vercel apps
+  try {
+    const host = new URL(origin).hostname;
+    if (host.endsWith('.vercel.app')) return true;
+  } catch {
+    return false;
+  }
+  return false;
+};
+
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -27,11 +41,11 @@ app.use(
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Non-browser / same-origin tools (no Origin header)
-      if (!origin || allowAllOrigins || clientOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
+      // Deny without throwing — throwing often strips CORS headers → "Failed to fetch"
+      return callback(null, false);
     },
     credentials: true,
   })
@@ -46,7 +60,7 @@ if (process.env.NODE_ENV !== 'test') {
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 50,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -58,7 +72,7 @@ const authLimiter = rateLimit({
 
 const walletLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -72,7 +86,7 @@ app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'TokenBook API',
-    data: { docs: '/health', api: '/api' },
+    data: { health: '/health', api: '/api' },
   });
 });
 

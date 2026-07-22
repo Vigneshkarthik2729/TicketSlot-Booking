@@ -93,13 +93,15 @@ Select the environment in Postman, then run **Admin Login → Create event → B
 
 See [docs/README.md](docs/README.md) for the full request order.
 
-### 6. Deploy notes (Render)
+### 6. Deploy notes (Render + Vercel)
 
-- Root Directory: `server`
-- Build: `npm install`
-- Start: `npm start`
-- Set the same env vars as local; include `CLIENT_ORIGIN` for your frontend URL(s)
-- Optional blueprint: `render.yaml`
+See **[docs/DEPLOY.md](docs/DEPLOY.md)** for the full checklist.
+
+Quick checks:
+
+1. https://ticketslot-booking.onrender.com/health must return JSON (not 404).
+2. On Vercel set `VITE_API_URL` + `VITE_SOCKET_URL` and **redeploy**.
+3. On Render set `CLIENT_ORIGIN` to include your Vercel URL (or `*`).
 
 ---
 

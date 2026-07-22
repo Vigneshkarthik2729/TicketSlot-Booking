@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const API_URL =
+  import.meta.env.VITE_API_URL || 'https://ticketslot-booking.onrender.com/api'
 
 const TOKEN_KEY = 'tb_token'
 const USER_KEY = 'tb_user'
@@ -21,9 +22,22 @@ function clearSession() {
   localStorage.removeItem(USER_KEY)
 }
 
+/** Wake a sleeping Render free-tier instance (best-effort). */
+export async function wakeApi(timeoutMs = 60000) {
+  const base = API_URL.replace(/\/api\/?$/, '')
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    await fetch(`${base}/health`, { signal: controller.signal })
+  } catch {
+    // ignore — caller will surface the real API error
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * Shared fetch wrapper — attaches JWT and normalizes { success, message, data }.
- * On 401, clears the stale session and sends the user back to login.
  */
 export async function api(path, options = {}) {
   const headers = {
@@ -44,14 +58,15 @@ export async function api(path, options = {}) {
     })
   } catch {
     throw new ApiError(
-      `Cannot reach API at ${API_URL}. Is the server running?`,
+      `Cannot reach API at ${API_URL}. If using Render free tier, wait ~60s for wake-up, then refresh. Also verify /health returns JSON (not 404).`,
       0
     )
   }
 
   let body = null
+  const text = await res.text()
   try {
-    body = await res.json()
+    body = text ? JSON.parse(text) : null
   } catch {
     body = null
   }
@@ -66,11 +81,12 @@ export async function api(path, options = {}) {
       }
     }
 
-    throw new ApiError(
-      body?.message || `Request failed (${res.status})`,
-      res.status,
-      body?.data ?? null
-    )
+    const fallback =
+      res.status === 404
+        ? `API 404 at ${API_URL}${path}. Render Root Directory must be "server" (or use the monorepo start script), then redeploy.`
+        : `Request failed (${res.status})`
+
+    throw new ApiError(body?.message || fallback, res.status, body?.data ?? null)
   }
 
   return body

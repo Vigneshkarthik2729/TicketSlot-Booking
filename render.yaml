@@ -5,13 +5,14 @@ services:
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
       - key: MONGO_MEMORY
         value: "false"
       - key: CLIENT_ORIGIN
-        sync: false
+        value: "*"
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
