@@ -1,4 +1,6 @@
-require('dotenv').config();
+require('dotenv').config({
+  path: require('path').join(__dirname, '.env'),
+});
 
 const http = require('http');
 const app = require('./app');
@@ -11,11 +13,15 @@ const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   try {
-    if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'your_super_secret_key') {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error('Set a strong JWT_SECRET in production');
-      }
-      console.warn('Warning: using a weak/default JWT_SECRET — change it before production');
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is required');
+    }
+    if (process.env.JWT_SECRET === 'your_super_secret_key') {
+      console.warn('Warning: JWT_SECRET is still the placeholder — change it ASAP');
+    }
+
+    if (!process.env.MONGO_URI && process.env.MONGO_MEMORY !== 'true') {
+      throw new Error('MONGO_URI is required (or set MONGO_MEMORY=true)');
     }
 
     await connectDB();
@@ -25,7 +31,7 @@ const start = async () => {
     const server = http.createServer(app);
     initSocket(server);
 
-    server.listen(PORT, () => {
+    server.listen(PORT, '0.0.0.0', () => {
       console.log(`Server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
       console.log('Socket.IO ready');
     });

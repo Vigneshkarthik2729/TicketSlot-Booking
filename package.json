@@ -1,11 +1,12 @@
 {
   "name": "tokenbooking",
   "private": true,
-  "description": "Monorepo entry — used if Render Root Directory is the repo root",
+  "description": "Run the API from the monorepo root (Render-friendly)",
+  "main": "server/server.js",
   "scripts": {
-    "install:server": "npm install --prefix server",
-    "start": "npm start --prefix server",
-    "build": "echo \"API has no build step\""
+    "postinstall": "npm install --prefix server --omit=dev",
+    "start": "node server/server.js",
+    "build": "echo no-build"
   },
   "engines": {
     "node": ">=18"

@@ -2,7 +2,9 @@ services:
   - type: web
     name: ticketslot-booking
     runtime: node
-    rootDir: server
+    plan: free
+    region: oregon
+    rootDir: .
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
