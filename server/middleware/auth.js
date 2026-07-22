@@ -25,7 +25,10 @@ const authenticate = async (req, res, next) => {
     const user = await User.findById(decoded.id);
 
     if (!user) {
-      throw new AppError('User no longer exists.', 401);
+      throw new AppError(
+        'Session expired or user no longer exists. Please log in again.',
+        401
+      );
     }
 
     req.user = user;

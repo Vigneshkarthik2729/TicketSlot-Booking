@@ -1,31 +1,69 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { eventsApi } from '../../api'
+import { onEventsChanged } from '../../socket'
 
 export default function EventListing() {
   const [events, setEvents] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [liveNote, setLiveNote] = useState('')
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      setLoading(true)
-      setError('')
-      try {
-        const { data } = await eventsApi.list()
-        if (!cancelled) setEvents(data || [])
-      } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load events')
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
+  const loadEvents = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    setError('')
+    try {
+      const { data } = await eventsApi.list()
+      setEvents(data || [])
+    } catch (err) {
+      setError(err.message || 'Failed to load events')
+    } finally {
+      if (!silent) setLoading(false)
     }
   }, [])
+
+  useEffect(() => {
+    loadEvents()
+  }, [loadEvents])
+
+  // Live updates when admin creates / updates / deletes an event
+  useEffect(() => {
+    const unsubscribe = onEventsChanged(({ action, event }) => {
+      if (action === 'created' && event?.status === 'PUBLISHED') {
+        setEvents((prev) => {
+          if (prev.some((e) => e._id === event._id)) return prev
+          return [...prev, event].sort(
+            (a, b) => new Date(a.eventDate) - new Date(b.eventDate)
+          )
+        })
+        setLiveNote(`New event: ${event.title}`)
+      } else if (action === 'updated' && event) {
+        setEvents((prev) => {
+          const without = prev.filter((e) => e._id !== event._id)
+          if (event.status !== 'PUBLISHED') return without
+          return [...without, event].sort(
+            (a, b) => new Date(a.eventDate) - new Date(b.eventDate)
+          )
+        })
+        setLiveNote(`Event updated: ${event.title}`)
+      } else if (action === 'deleted') {
+        const id = event?._id
+        if (id) {
+          setEvents((prev) => prev.filter((e) => e._id !== id))
+          setLiveNote('An event was removed')
+        } else {
+          loadEvents({ silent: true })
+        }
+      } else {
+        loadEvents({ silent: true })
+      }
+
+      window.setTimeout(() => setLiveNote(''), 3500)
+    })
+
+    return unsubscribe
+  }, [loadEvents])
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase()
@@ -55,6 +93,12 @@ export default function EventListing() {
           className="w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 sm:w-64"
         />
       </div>
+
+      {liveNote && (
+        <p className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          Live update — {liveNote}
+        </p>
+      )}
 
       {error && (
         <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">

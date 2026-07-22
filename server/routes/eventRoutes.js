@@ -12,7 +12,7 @@ const {
 const router = express.Router();
 
 router.get('/', optionalAuth, eventController.listEvents);
-router.get('/:id', eventIdParam, validate, eventController.getEvent);
+router.get('/:id', optionalAuth, eventIdParam, validate, eventController.getEvent);
 
 router.post(
   '/',

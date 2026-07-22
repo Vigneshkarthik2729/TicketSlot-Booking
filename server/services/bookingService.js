@@ -181,26 +181,37 @@ const getUserBookingHistory = async (userId, { page = 1, limit = 20 } = {}) => {
 /**
  * Admin cancel + refund:
  * Cancel booking → credit wallet (REFUND) → seats AVAILABLE
+ * Uses conditional update so concurrent refunds cannot double-credit.
  */
 const cancelAndRefund = async (bookingId) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    const booking = await Booking.findById(bookingId).session(session);
-    if (!booking) throw new AppError('Booking not found', 404);
+    // Atomic CAS: only refund if still CONFIRMED + PAID
+    const booking = await Booking.findOneAndUpdate(
+      {
+        _id: bookingId,
+        bookingStatus: BOOKING_STATUS.CONFIRMED,
+        paymentStatus: PAYMENT_STATUS.PAID,
+      },
+      {
+        $set: {
+          bookingStatus: BOOKING_STATUS.CANCELLED,
+          paymentStatus: PAYMENT_STATUS.REFUNDED,
+        },
+      },
+      { new: true, session }
+    );
 
-    if (booking.bookingStatus === BOOKING_STATUS.CANCELLED) {
-      throw new AppError('Booking is already cancelled', 409);
+    if (!booking) {
+      const exists = await Booking.findById(bookingId).session(session);
+      if (!exists) throw new AppError('Booking not found', 404);
+      if (exists.bookingStatus === BOOKING_STATUS.CANCELLED) {
+        throw new AppError('Booking is already cancelled', 409);
+      }
+      throw new AppError('Only paid confirmed bookings can be refunded', 409);
     }
-
-    if (booking.paymentStatus !== PAYMENT_STATUS.PAID) {
-      throw new AppError('Only paid bookings can be refunded', 409);
-    }
-
-    booking.bookingStatus = BOOKING_STATUS.CANCELLED;
-    booking.paymentStatus = PAYMENT_STATUS.REFUNDED;
-    await booking.save({ session });
 
     await Seat.updateMany(
       { _id: { $in: booking.seatIds } },

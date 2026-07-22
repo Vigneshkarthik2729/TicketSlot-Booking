@@ -1,10 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { authApi, walletApi } from '../api'
+import { TOKEN_KEY, USER_KEY } from '../api/client'
 
 const AuthContext = createContext(null)
-
-const TOKEN_KEY = 'tb_token'
-const USER_KEY = 'tb_user'
 
 function readStoredUser() {
   try {

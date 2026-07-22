@@ -10,15 +10,16 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
   let uri = process.env.MONGO_URI;
 
-  if (process.env.MONGO_MEMORY === 'true') {
+  if (String(process.env.MONGO_MEMORY).toLowerCase() === 'true') {
     const { MongoMemoryReplSet } = require('mongodb-memory-server');
     const replSet = await MongoMemoryReplSet.create({
       replSet: { count: 1, storageEngine: 'wiredTiger' },
     });
     uri = replSet.getUri('ticket_booking_db');
-    // Keep reference so the process does not GC the server
     global.__MONGO_MEMORY_REPLSET__ = replSet;
-    console.log('Using in-memory MongoDB replica set (MONGO_MEMORY=true)');
+    console.log('Using in-memory MongoDB (MONGO_MEMORY=true) — data will NOT appear in Atlas');
+  } else {
+    console.log('Connecting to MongoDB Atlas…');
   }
 
   if (!uri) {

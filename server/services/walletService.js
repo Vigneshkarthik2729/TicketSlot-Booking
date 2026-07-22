@@ -5,8 +5,8 @@ const AppError = require('../utils/AppError');
 const { toPaise, moneyPayload } = require('../utils/money');
 
 /**
- * Credit wallet (add money). Creates a CREDIT ledger entry.
- * Uses a transaction when a session is provided; otherwise opens its own.
+ * Credit wallet (add money / refund). Creates a ledger entry.
+ * Uses atomic $inc so concurrent credits cannot overwrite each other.
  */
 const creditWallet = async ({
   userId,
@@ -23,11 +23,13 @@ const creditWallet = async ({
   }
 
   const run = async (session) => {
-    const user = await User.findById(userId).session(session);
-    if (!user) throw new AppError('User not found', 404);
+    const user = await User.findOneAndUpdate(
+      { _id: userId },
+      { $inc: { walletBalance: amountPaise } },
+      { new: true, session }
+    );
 
-    user.walletBalance += amountPaise;
-    await user.save({ session });
+    if (!user) throw new AppError('User not found', 404);
 
     const [tx] = await WalletTransaction.create(
       [
@@ -80,7 +82,6 @@ const debitWallet = async ({
   }
 
   const run = async (session) => {
-    // Atomic: only update if balance >= amount (no negative balance)
     const user = await User.findOneAndUpdate(
       { _id: userId, walletBalance: { $gte: amountPaise } },
       { $inc: { walletBalance: -amountPaise } },

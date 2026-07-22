@@ -29,7 +29,13 @@ const reserve = async (req, res, next) => {
       eventId: req.body.eventId,
       seatIds: req.body.seatIds,
     });
-    return sendSuccess(res, 200, 'Seats reserved for 5 minutes', data);
+    const minutes = Number(process.env.RESERVATION_TTL_MINUTES) || 5;
+    return sendSuccess(
+      res,
+      200,
+      `Seats reserved for ${minutes} minute${minutes === 1 ? '' : 's'}`,
+      data
+    );
   } catch (err) {
     next(err);
   }

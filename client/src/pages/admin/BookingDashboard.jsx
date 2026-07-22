@@ -6,6 +6,8 @@ export default function BookingDashboard() {
   const [summary, setSummary] = useState(null)
   const [bookings, setBookings] = useState([])
   const [status, setStatus] = useState('')
+  const [userId, setUserId] = useState('')
+  const [eventId, setEventId] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [refunding, setRefunding] = useState(null)
@@ -16,7 +18,11 @@ export default function BookingDashboard() {
     try {
       const [dash, list] = await Promise.all([
         adminApi.dashboard(),
-        adminApi.bookings({ status: status || undefined }),
+        adminApi.bookings({
+          status: status || undefined,
+          userId: userId.trim() || undefined,
+          eventId: eventId.trim() || undefined,
+        }),
       ])
       setSummary(dash.data)
       setBookings(list.data?.bookings || [])
@@ -30,6 +36,11 @@ export default function BookingDashboard() {
   useEffect(() => {
     load()
   }, [status])
+
+  const handleFilter = (e) => {
+    e.preventDefault()
+    load()
+  }
 
   const handleRefund = async (bookingId) => {
     if (!window.confirm('Cancel booking and refund wallet?')) return
@@ -53,16 +64,48 @@ export default function BookingDashboard() {
             Monitor reservations across all events.
           </p>
         </div>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+        <form
+          onSubmit={handleFilter}
+          className="flex flex-wrap items-end gap-2"
         >
-          <option value="">All statuses</option>
-          <option value="CONFIRMED">CONFIRMED</option>
-          <option value="CANCELLED">CANCELLED</option>
-          <option value="PENDING">PENDING</option>
-        </select>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">User ID</label>
+            <input
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              placeholder="Optional"
+              className="w-36 rounded-lg border border-ink-200 bg-white px-2 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">Event ID</label>
+            <input
+              value={eventId}
+              onChange={(e) => setEventId(e.target.value)}
+              placeholder="Optional"
+              className="w-36 rounded-lg border border-ink-200 bg-white px-2 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">Status</label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">All statuses</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="CANCELLED">CANCELLED</option>
+              <option value="PENDING">PENDING</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            className="rounded-lg bg-ink-900 px-3 py-2 text-sm font-medium text-white"
+          >
+            Filter
+          </button>
+        </form>
       </div>
 
       {error && (

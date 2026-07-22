@@ -2,7 +2,7 @@ const { User, ROLES } = require('../models/User');
 
 /**
  * Bootstrap a default admin if none exists.
- * Set ADMIN_EMAIL / ADMIN_PASSWORD in .env (optional).
+ * Requires ADMIN_EMAIL + ADMIN_PASSWORD in production.
  */
 const ensureAdmin = async () => {
   const existing = await User.findOne({ role: ROLES.ADMIN });
@@ -11,9 +11,19 @@ const ensureAdmin = async () => {
     return existing;
   }
 
-  const email = process.env.ADMIN_EMAIL || 'admin@tokenbook.com';
-  const password = process.env.ADMIN_PASSWORD || 'Admin@123';
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
   const name = process.env.ADMIN_NAME || 'System Admin';
+
+  if (!email || !password) {
+    throw new Error(
+      'No admin user found. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create one.'
+    );
+  }
+
+  if (password.length < 6) {
+    throw new Error('ADMIN_PASSWORD must be at least 6 characters');
+  }
 
   const admin = await User.create({
     name,

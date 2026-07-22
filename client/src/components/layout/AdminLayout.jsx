@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 const links = [
+  { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/events', label: 'Events' },
   { to: '/admin/seats', label: 'Seats' },
   { to: '/admin/bookings', label: 'Bookings' },
@@ -28,7 +29,7 @@ export default function AdminLayout() {
     <div className="flex min-h-screen bg-ink-100">
       <aside className="hidden w-60 shrink-0 flex-col bg-ink-950 text-white md:flex">
         <div className="border-b border-ink-800 px-5 py-5">
-          <Link to="/admin/events" className="flex items-center gap-2">
+          <Link to="/admin" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-sm font-bold">
               A
             </span>
@@ -41,7 +42,12 @@ export default function AdminLayout() {
 
         <nav className="flex flex-1 flex-col gap-1 p-3">
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to} className={navClass}>
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={navClass}
+            >
               {link.label}
             </NavLink>
           ))}
@@ -79,6 +85,7 @@ export default function AdminLayout() {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.end}
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${
                   isActive ? 'bg-brand-600 text-white' : 'text-ink-600'

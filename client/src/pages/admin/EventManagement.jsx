@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { eventsApi } from '../../api'
 import { StatusBadge } from '../../components/common/StatusBadge'
+import { onEventsChanged } from '../../socket'
 
 const emptyForm = {
   title: '',
@@ -11,16 +12,24 @@ const emptyForm = {
   status: 'PUBLISHED',
 }
 
+function toLocalInput(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 export default function EventManagement() {
   const [events, setEvents] = useState([])
   const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const load = async () => {
-    setLoading(true)
+  const load = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
     setError('')
     try {
       const { data } = await eventsApi.list({ all: 'true' })
@@ -28,7 +37,7 @@ export default function EventManagement() {
     } catch (err) {
       setError(err.message || 'Failed to load events')
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
   }
 
@@ -36,20 +45,55 @@ export default function EventManagement() {
     load()
   }, [])
 
-  const handleCreate = async (e) => {
+  useEffect(() => {
+    return onEventsChanged(() => {
+      load({ silent: true })
+    })
+  }, [])
+
+  const openCreate = () => {
+    setEditingId(null)
+    setForm(emptyForm)
+    setShowForm(true)
+  }
+
+  const openEdit = (event) => {
+    setEditingId(event._id)
+    setForm({
+      title: event.title || '',
+      description: event.description || '',
+      venue: event.venue || '',
+      eventDate: toLocalInput(event.eventDate),
+      image: event.image || '',
+      status: event.status || 'PUBLISHED',
+    })
+    setShowForm(true)
+  }
+
+  const closeForm = () => {
+    setShowForm(false)
+    setEditingId(null)
+    setForm(emptyForm)
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setSaving(true)
     setError('')
+    const payload = {
+      ...form,
+      eventDate: new Date(form.eventDate).toISOString(),
+    }
     try {
-      await eventsApi.create({
-        ...form,
-        eventDate: new Date(form.eventDate).toISOString(),
-      })
-      setForm(emptyForm)
-      setShowForm(false)
-      await load()
+      if (editingId) {
+        await eventsApi.update(editingId, payload)
+      } else {
+        await eventsApi.create(payload)
+      }
+      closeForm()
+      await load({ silent: true })
     } catch (err) {
-      setError(err.message || 'Failed to create event')
+      setError(err.message || 'Failed to save event')
     } finally {
       setSaving(false)
     }
@@ -59,7 +103,7 @@ export default function EventManagement() {
     if (!window.confirm('Delete this event?')) return
     try {
       await eventsApi.remove(id)
-      await load()
+      await load({ silent: true })
     } catch (err) {
       setError(err.message || 'Delete failed')
     }
@@ -74,7 +118,7 @@ export default function EventManagement() {
         </div>
         <button
           type="button"
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => (showForm ? closeForm() : openCreate())}
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
         >
           {showForm ? 'Cancel' : 'Add event'}
@@ -89,9 +133,12 @@ export default function EventManagement() {
 
       {showForm && (
         <form
-          onSubmit={handleCreate}
+          onSubmit={handleSubmit}
           className="grid gap-4 rounded-2xl border border-ink-200 bg-white p-6 sm:grid-cols-2"
         >
+          <p className="sm:col-span-2 text-sm font-medium text-ink-700">
+            {editingId ? 'Edit event' : 'New event'}
+          </p>
           {[
             { key: 'title', label: 'Title', type: 'text' },
             { key: 'venue', label: 'Venue', type: 'text' },
@@ -143,7 +190,7 @@ export default function EventManagement() {
               disabled={saving}
               className="rounded-lg bg-ink-900 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-800 disabled:opacity-60"
             >
-              {saving ? 'Saving…' : 'Save event'}
+              {saving ? 'Saving…' : editingId ? 'Update event' : 'Save event'}
             </button>
           </div>
         </form>
@@ -177,13 +224,22 @@ export default function EventManagement() {
                       <StatusBadge status={event.status} />
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(event._id)}
-                        className="text-sm font-medium text-rose-600 hover:text-rose-700"
-                      >
-                        Delete
-                      </button>
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(event)}
+                          className="text-sm font-medium text-brand-700 hover:text-brand-800"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(event._id)}
+                          className="text-sm font-medium text-rose-600 hover:text-rose-700"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

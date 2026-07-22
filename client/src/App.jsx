@@ -4,6 +4,7 @@ import AdminLayout from './components/layout/AdminLayout'
 import UserLayout from './components/layout/UserLayout'
 import { AuthProvider } from './context/AuthContext'
 import AdminLogin from './pages/admin/AdminLogin'
+import AdminDashboard from './pages/admin/AdminDashboard'
 import BookingDashboard from './pages/admin/BookingDashboard'
 import EventManagement from './pages/admin/EventManagement'
 import SeatOverview from './pages/admin/SeatOverview'
@@ -63,7 +64,7 @@ export default function App() {
               </RequireAuth>
             }
           >
-            <Route index element={<Navigate to="events" replace />} />
+            <Route index element={<AdminDashboard />} />
             <Route path="events" element={<EventManagement />} />
             <Route path="seats" element={<SeatOverview />} />
             <Route path="bookings" element={<BookingDashboard />} />
